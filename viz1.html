@@ -15,13 +15,14 @@
       "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
       "data": {
         "url": "openaq_clean.csv", 
-        "format": {"type": "csv", "delimiter": ";"}
+        "format": {"type": "csv", "delimiter": ","}  // <--- UPDATED to comma
       },
       "hconcat": [
         {
           "width": 500,
           "height": 450,
           "title": "Global Stations (Drag to Select Area)",
+          "projection": {"type": "equalEarth"}, // <--- ADDED Projection
           "layer": [
             {
               "data": {
@@ -66,7 +67,7 @@
         }
       ]
     };
-    vegaEmbed('#vis', spec);
+    vegaEmbed('#vis', spec).catch(console.warn);
   </script>
 </body>
 </html>
