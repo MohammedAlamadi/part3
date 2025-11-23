@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Viz 1: Geospatial Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+</head>
+<body>
+  <h1>Geospatial Pollution Tracker</h1>
+  <div id="vis"></div>
+
+  <script type="text/javascript">
+    var spec = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": {
+        "url": "openaq_clean.csv", 
+        "format": {"type": "csv", "delimiter": ","}  // <--- UPDATED to comma
+      },
+      "hconcat": [
+        {
+          "width": 500,
+          "height": 450,
+          "title": "Global Stations (Drag to Select Area)",
+          "projection": {"type": "equalEarth"}, // <--- ADDED Projection
+          "layer": [
+            {
+              "data": {
+                "url": "https://vega.github.io/schema/vega/v5/world-110m.json",
+                "format": {"type": "topojson", "feature": "countries"}
+              },
+              "mark": {"type": "geoshape", "fill": "#d9d9d9", "stroke": "white"}
+            },
+            {
+              "selection": {"brush": {"type": "interval"}},
+              "mark": {"type": "circle", "opacity": 0.6},
+              "encoding": {
+                "longitude": {"field": "Longitude", "type": "quantitative"},
+                "latitude": {"field": "Latitude", "type": "quantitative"},
+                "size": {
+                  "field": "Value", 
+                  "type": "quantitative", 
+                  "scale": {"range": [0, 300]}, 
+                  "legend": null
+                },
+                "color": {"field": "Country Label", "type": "nominal", "legend": null},
+                "tooltip": [
+                  {"field": "Country Label", "title": "Country"},
+                  {"field": "City", "title": "City"},
+                  {"field": "Value", "title": "Concentration"}
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "width": 400,
+          "height": 450,
+          "transform": [{"filter": {"selection": "brush"}}],
+          "title": "Pollutant Levels in Selected Area",
+          "mark": "tick",
+          "encoding": {
+            "x": {"field": "Pollutant", "type": "nominal", "axis": {"labelAngle": 0}},
+            "y": {"field": "Value", "type": "quantitative", "scale": {"type": "log"}},
+            "color": {"field": "Country Label", "type": "nominal"}
+          }
+        }
+      ]
+    };
+    vegaEmbed('#vis', spec).catch(console.warn);
+  </script>
+</body>
+</html>
